@@ -1,14 +1,15 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="p:domain_verify" content="1ebe99f1a2dcaee50a0eb0c9196c904d"/>
-  
+
   <title>Sunday Latitude</title>
-  
+
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=6">
-  
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
@@ -16,6 +17,20 @@
     href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Playfair+Display:wght@400;500&display=swap"
     rel="stylesheet"
   >
+
+  <!-- GoatCounter Analytics -->
+  <script>
+    window.goatcounter = {
+      path: function(path) {
+        return path.split('?')[0].split('#')[0];
+      }
+    };
+  </script>
+  <script
+    data-goatcounter="https://sundaylatitude.goatcounter.com/count"
+    defer
+    src="https://gc.zgo.at/count.js">
+  </script>
 
   <style>
     :root {
@@ -116,6 +131,42 @@
       outline-offset: 4px;
     }
 
+    .privacy {
+      max-width: 590px;
+      margin-top: 32px;
+      font-size: 0.875rem;
+      line-height: 1.65;
+      color: #626262;
+    }
+
+    .privacy summary {
+      display: inline-block;
+      min-height: 24px;
+      cursor: pointer;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .privacy summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .privacy summary:focus-visible,
+    .privacy a:focus-visible {
+      outline: 2px solid var(--foreground);
+      outline-offset: 4px;
+    }
+
+    .privacy p {
+      margin: 12px 0;
+    }
+
+    .privacy a {
+      color: inherit;
+      text-underline-offset: 3px;
+      overflow-wrap: anywhere;
+    }
+
     @media (max-width: 600px) {
       body {
         align-items: flex-start;
@@ -143,6 +194,10 @@
         min-height: 54px;
         text-align: center;
       }
+
+      .privacy {
+        margin-top: 24px;
+      }
     }
   </style>
 </head>
@@ -168,9 +223,59 @@
     <a
       href="https://www.sundaylatitude.com"
       class="button"
+      data-goatcounter-click="opportunity-click"
+      data-goatcounter-title="Explore the Opportunity"
     >
       Explore the Opportunity
     </a>
+
+    <details class="privacy">
+      <summary>Privacy Policy</summary>
+
+      <p>
+        This introduction page uses GoatCounter to measure website visits,
+        traffic sources and interactions with the opportunity link.
+        These statistics help us understand and improve website performance.
+      </p>
+
+      <p>
+        GoatCounter does not use tracking cookies or retain IP addresses
+        or persistent visitor identifiers. Its hosted analytics service
+        processes information and stores aggregate statistics in Europe.
+      </p>
+
+      <p>
+        This page is hosted by GitHub Pages and uses Google Fonts.
+        These services may process technical connection information
+        when delivering the website.
+      </p>
+
+      <p>
+        More information:
+        <a href="https://www.goatcounter.com/help/privacy">
+          GoatCounter Privacy Policy
+        </a>,
+        <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">
+          GitHub Privacy Statement
+        </a>
+        and
+        <a href="https://policies.google.com/privacy">
+          Google Privacy Policy
+        </a>.
+      </p>
+
+      <p>
+        This notice applies to this introduction page.
+        Other websites may have their own privacy policies.
+      </p>
+
+      <p>
+        For privacy questions, contact
+        <a href="mailto:info@sundaylatitude.com">
+          info@sundaylatitude.com
+        </a>.
+      </p>
+    </details>
   </main>
 </body>
 </html>
