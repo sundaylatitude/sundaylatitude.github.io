@@ -22,46 +22,106 @@
 <!-- GoatCounter Analytics -->
 <script>
   (function () {
+    const endpoint = 'https://sundaylatitude.goatcounter.com/count';
     const params = new URLSearchParams(window.location.search);
-    const campaign = params.get('utm_campaign');
-    const source = params.get('utm_source');
+    const campaignQuery = new URLSearchParams();
 
-    function safeLabel(value) {
-      return value && /^[a-zA-Z0-9_.-]{1,100}$/.test(value)
-        ? value
-        : '';
+    for (const name of ['utm_source', 'utm_medium', 'utm_campaign']) {
+      const value = params.get(name);
+      if (value && /^[a-zA-Z0-9_.-]{1,100}$/.test(value)) {
+        campaignQuery.set(name, value);
+      }
     }
 
     const attribution =
-      safeLabel(campaign) || safeLabel(source);
+      campaignQuery.get('utm_campaign') || campaignQuery.get('utm_source');
 
-    window.goatcounter = {
-      path: function (path) {
-        return path.split('?')[0].split('#')[0];
-      },
-      referrer: function () {
-        return attribution || document.referrer;
+    let skipTracking = false;
+    try {
+      skipTracking = localStorage.getItem('skipgc') === 't';
+      if (window.location.hash === '#toggle-goatcounter') {
+        if (skipTracking) {
+          localStorage.removeItem('skipgc');
+        } else {
+          localStorage.setItem('skipgc', 't');
+        }
+        skipTracking = !skipTracking;
+        window.alert('GoatCounter tracking is now ' +
+          (skipTracking ? 'disabled' : 'enabled') + ' in this browser.');
       }
-    };
+    } catch {
+      // The page and CTA also work when browser storage is unavailable.
+    }
+    if (skipTracking || window.top !== window.self ||
+        /^(localhost|127\.0\.0\.1|\[::1\])$/.test(window.location.hostname)) {
+      return;
+    }
 
+    function referrerOrigin() {
+      if (!document.referrer) return '';
+      const referrer = new URL(document.referrer);
+      return /^https?:$/.test(referrer.protocol) ? referrer.origin : '';
+    }
+
+    // GoatCounter reads native campaigns from q on pageviews.
+    // Click events use r for the campaign label in the event referrers report.
+    function count(fields) {
+      const data = new URLSearchParams(fields);
+      data.set('s', String(window.screen.width));
+      if (navigator.webdriver) data.set('b', '153');
+      data.set('rnd', Math.random().toString(36).slice(2, 10));
+
+      fetch(endpoint + '?' + data, {
+        mode: 'no-cors',
+        credentials: 'omit',
+        referrerPolicy: 'no-referrer',
+        keepalive: true
+      }).catch(function () {
+        // Analytics must never interrupt navigation.
+      });
+    }
+
+    let pageCounted = false;
+    function countPage() {
+      if (pageCounted || document.visibilityState !== 'visible') return;
+      pageCounted = true;
+      document.removeEventListener('visibilitychange', countPage);
+
+      const fields = { p: window.location.pathname, t: document.title };
+      const query = campaignQuery.toString();
+      const referrer = referrerOrigin();
+      if (query) fields.q = '?' + query;
+      if (referrer) fields.r = referrer;
+      count(fields);
+    }
+
+    document.addEventListener('visibilitychange', countPage);
     document.addEventListener('DOMContentLoaded', function () {
+      countPage();
+
       const button = document.querySelector(
         '[data-goatcounter-click="opportunity-click"]'
       );
+      if (!button) return;
 
-      if (button && attribution) {
-        button.setAttribute(
-          'data-goatcounter-referrer',
-          attribution
-        );
+      function countOpportunity(event) {
+        if (!event.isTrusted || (event.type === 'auxclick' && event.button !== 1)) {
+          return;
+        }
+        countPage();
+        const fields = {
+          p: button.dataset.goatcounterClick,
+          t: button.dataset.goatcounterTitle,
+          e: 'true'
+        };
+        if (attribution) fields.r = attribution;
+        count(fields);
       }
+
+      button.addEventListener('click', countOpportunity);
+      button.addEventListener('auxclick', countOpportunity);
     });
   })();
-</script>
-<script
-  data-goatcounter="https://sundaylatitude.goatcounter.com/count"
-  async
-  src="https://gc.zgo.at/count.js">
 </script>
 
 
