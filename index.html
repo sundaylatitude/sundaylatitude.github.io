@@ -18,19 +18,52 @@
     rel="stylesheet"
   >
 
-  <!-- GoatCounter Analytics -->
-  <script>
+
+<!-- GoatCounter Analytics -->
+<script>
+  (function () {
+    const params = new URLSearchParams(window.location.search);
+    const campaign = params.get('utm_campaign');
+    const source = params.get('utm_source');
+
+    function safeLabel(value) {
+      return value && /^[a-zA-Z0-9_.-]{1,100}$/.test(value)
+        ? value
+        : '';
+    }
+
+    const attribution =
+      safeLabel(campaign) || safeLabel(source);
+
     window.goatcounter = {
-      path: function(path) {
+      path: function (path) {
         return path.split('?')[0].split('#')[0];
+      },
+      referrer: function () {
+        return attribution || document.referrer;
       }
     };
-  </script>
-  <script
-    data-goatcounter="https://sundaylatitude.goatcounter.com/count"
-    defer
-    src="https://gc.zgo.at/count.js">
-  </script>
+
+    document.addEventListener('DOMContentLoaded', function () {
+      const button = document.querySelector(
+        '[data-goatcounter-click="opportunity-click"]'
+      );
+
+      if (button && attribution) {
+        button.setAttribute(
+          'data-goatcounter-referrer',
+          attribution
+        );
+      }
+    });
+  })();
+</script>
+<script
+  data-goatcounter="https://sundaylatitude.goatcounter.com/count"
+  async
+  src="https://gc.zgo.at/count.js">
+</script>
+
 
   <style>
     :root {
